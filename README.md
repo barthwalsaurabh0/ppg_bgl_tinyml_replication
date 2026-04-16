@@ -1,5 +1,5 @@
 # Non-Invasive Blood Glucose Monitoring via PPG Signals
-### Replication of Zeynali et al., *Scientific Reports* (2025)
+### Replication of Zeynali et al., *Scientific Reports* (2025) and Comparision with Baseline
 > **Paper:** "Non-invasive blood glucose monitoring using PPG signals with various deep learning models and implementation using TinyML"  
 > **DOI:** https://doi.org/10.1038/s41598-024-84265-8
 
@@ -7,7 +7,7 @@
 
 ## Overview
 
-This repo replicates the 1-second PPG segmentation + ResNet34 pipeline from the paper. The method:
+This repo replicates the 1-second PPG segmentation + ResNet34 pipeline from the paper and comparision with baseline. The method:
 1. Crops a ±8-minute PPG window around each blood glucose lab measurement
 2. Detects cardiac cycle peaks and extracts 1-second windows centered on each peak
 3. Filters windows by cosine similarity against a template (threshold: 0.85)
@@ -104,18 +104,18 @@ python train_all.py dataset_full.parquet random
 python train_all.py dataset_full.parquet subject
 ```
 
-**Hyperparameters (matching the paper):**
+**Hyperparameters:**
 
 | Parameter | Value |
 |---|---|
-| Epochs | 60 |
-| Batch size | 8192 |
+| Epochs | 50 |
+| Batch size | 2048 |
 | Optimizer | Adam (lr=1e-3, weight_decay=1e-4) |
 | LR scheduler | ReduceLROnPlateau (factor=0.5, patience=5) |
 | Loss | MSE |
 | Train/Val/Test | 70% / 15% / 15% |
 
-**Output:** `best_resnet34_random_split_ppg_100_epochs.pt`
+**Output:** `best_resnet34_ppg.pt`
 
 ---
 
@@ -141,33 +141,6 @@ Trainable parameters: ~7,382,337
 ```
 
 Each `ResBlock` has two Conv1d(k=3) + BN + ReLU layers with a projection shortcut when stride > 1 or channels change.
-
----
-
-<!-- ## Expected Results
-
-### VitalDB test set (random split)
-
-| Metric | Paper | 
-|---|---|
-| RMSE | 27.48 mg/dL |
-| MAE | 18.54 mg/dL |
-| MARD | 15.53 % |
-| R² | 0.40 |
-| CEG Zone A | 72.6 % |
-| CEG Zone B | 25.9 % |
-
-### MUST test set (cross-dataset, zero-shot)
-
-| Metric | Paper |
-|---|---|
-| RMSE | 19.7 mg/dL |
-| MAE | 14.8 mg/dL |
-| MARD | 12.8 % |
-| CEG Zone A | 76.6 % |
-| CEG Zone B | 23.4 % |
-
-> 100% clinical acceptance = Zone A + Zone B = 100% -->
 
 ---
 
@@ -200,15 +173,20 @@ Using Paper’s Exact Algorithm (Test Dataset)
 
 ---
 
-Predictiion from just median on train data set based on subject-wise split is
+Evaluation metrics obtained by predicting a constant value equal to the median glucose level of the training set, using a subject-wise split, are shown in the table below.
 
 | Metric     | Subject-wise Split |
 | ---------- | ------------------ |
-|MAE:  |24.24 mg/dL|
-|RMSE: |33.68 mg/dL|
-|R2:   |-0.0515|
-|MARD: |20.64 %|
-|CEG:  |{'A': 58.24, 'B': 38.7, 'C': 0.0, 'D': 3.06, 'E': 0.0}|
+|MAE  |24.24 mg/dL|
+|RMSE |33.68 mg/dL|
+|R2   |-0.0515|
+|MARD |20.64 %|
+| CEG Zone A | 58.24 %      |
+| CEG Zone B | 38.7 %   	|
+| CEG Zone C |  0.0 %   	|
+| CEG Zone D | 3.06 %   	|
+| CEG Zone E |  0.0 %       |
+
 
 ---
 
@@ -234,7 +212,7 @@ The results obtained over 50 epochs are:
 | CEG Zone E | 0.01 %       | 0.0 %              |
 
 
-Total number of cycles detected from the original peak threshold method is 2,961,670 and total cycles generated using neurokit method is 7,796,335.   
+Total number of cycles detected using the original peak threshold method is 2,961,670 while total number of cycles detected using neurokit method is 7,796,335 which is much higher.   
 
 ## Notes & Tips
 
