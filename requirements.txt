@@ -1,0 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+clarke-error-grid==0.1.4
+neurokit2==0.2.13
+numpy==2.4.3
+pandas==3.0.1
+plotly==6.5.0
+scikit-learn==1.8.0
+scipy==1.17.1
+torch==2.5.1+cu121
+tqdm==4.67.3
+vitaldb==1.6.1
