@@ -141,7 +141,7 @@ def segmentation(subject_id, dir_path):
         if len(segment) != 2 * segment_len:
             continue
 
-        segments.append((segment, row["result"]))
+        segments.append((row["dt"], segment, row["result"]))
     
     return segments
 
@@ -167,7 +167,7 @@ def extract_clean_cycles(segment, sampling_rate=100, window_sec=1.0, similarity_
         peaks = detect_peaks(segment)
         
     elif detect_peaks_method == "nk":
-        peaks = detect_peaks_nk(segment)
+        peaks = detect_peaks_nk(segment, sampling_rate=sampling_rate)
     
     else:
         raise Exception("Invalid peak detection method")
@@ -187,19 +187,18 @@ def extract_clean_cycles(segment, sampling_rate=100, window_sec=1.0, similarity_
         window = segment[start:end]
        
         if detect_peaks_method == "th":
-            peaks = detect_peaks(segment)
-            
+            window_peaks = detect_peaks(window)
         elif detect_peaks_method == "nk":
-            peaks = detect_peaks_nk(segment)
+            window_peaks = detect_peaks_nk(window, sampling_rate=sampling_rate)
 
-        else:
-            raise Exception("Invalid peak detection method")
-    
-    else:
-        raise Exception("Invalid peak detection method")
+        # window_peaks = detect_peaks(window)
 
+        # Should only be 1 peak in the window
         if len(window_peaks) == 1:
             cycles.append(window)
+        else:
+            print("window_peaks!=1")
+    
         
 
     if len(cycles) == 0:
@@ -242,16 +241,18 @@ def get_subject_dataset(subject_id, dir_path):
 
     data = []
     for i in range(len(segments)):
-        segment = segments[i][0]
-        glucose_value = segments[i][1]
+        dt = segments[i][0]
+        segment = segments[i][1]
+        glucose_value = segments[i][2]
 
         cycles = extract_clean_cycles(segment, sampling_rate=100)
         print(f"Total clean cycles: {len(cycles)} Subject: {subject_id} Segment: {i}")
 
         for cycle in cycles:
             data.append({
+                "dt": dt,
                 "cycle": cycle,
-                "glucose_value": glucose_value
+                "glucose_value": glucose_value,
             })
 
     df_subject = pd.DataFrame(data)
@@ -299,7 +300,7 @@ def get_dataset(dir_path, max_workers=None):
                 all_dfs.append(result)
 
     final_df = pd.concat(all_dfs, ignore_index=True)
-    final_df.sort_values(by=['subject_id', 'glucose_value'], inplace=True)
+    final_df.sort_values(by=['subject_id', 'dt', 'glucose_value'], inplace=True)
     
     return final_df
 
@@ -309,13 +310,16 @@ def get_dataset(dir_path, max_workers=None):
 
 
 ### Paths setup
-vitaldb_path = Path("/mnt/project2/vitaldb/")
+vitaldb_path = Path("/mnt/project2/DST-SERB/AIIMS-data/Dataset_open/vitaldb")
 lab_data_path = vitaldb_path / "lab_data.csv"
 dir_path = vitaldb_path / "vital_files/"
 
 lab_data_df = pd.read_csv(lab_data_path)
 gluc_all = lab_data_df[lab_data_df['name'] == 'gluc']
+gluc_all = gluc_all.drop_duplicates(subset=["caseid", "dt", "result"])
 gluc_all = gluc_all.sort_values(by=['caseid', 'dt'])
+
+
 
 dataset_file = "dataset_full.parquet"
 

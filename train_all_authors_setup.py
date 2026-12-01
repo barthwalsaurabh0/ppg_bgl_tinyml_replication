@@ -34,6 +34,15 @@ class PPGDataset(Dataset):
     def __init__(self, cycles: list, glucose_values: np.ndarray):
         # cycles: list of 1-D arrays, each of length ~100 (100 Hz × 1 s)
         data = np.stack([np.array(c, dtype=np.float32) for c in cycles])
+
+        
+        # Min-Max Scaling
+        mn = data.min(axis=1, keepdims=True)
+        mx = data.max(axis=1, keepdims=True)
+        data = 2 * (data - mn) / (mx - mn + 1e-8) - 1
+        data = data.astype(np.float32)
+
+        
         self.X = torch.from_numpy(data).unsqueeze(1)   # (N, 1, L)
         self.y = torch.from_numpy(glucose_values.astype(np.float32))
 
@@ -95,6 +104,8 @@ class ResNet34_1D(nn.Module):
         self.conv1 = nn.Conv1d(1, 64, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn1   = nn.BatchNorm1d(64)
         self.relu  = nn.ReLU(inplace=True)
+        
+        self.dropout = nn.Dropout(p=0.5)
 
         # Residual stages — [64]×3, [128]×4, [256]×6, [512]×3
         self.layer1 = self._make_layer(64,  64,  n_blocks=3, stride=1)
@@ -132,11 +143,18 @@ class ResNet34_1D(nn.Module):
         x = self.global_avg_pool(x)   # (B, 512, 1)
         x = x.flatten(start_dim=1)    # (B, 512)
 
-        # Dense layers
+        # # Dense layers
+        # x = self.relu(self.fc1(x))
+        # # x = self.dropout(x)
+        # x = self.relu(self.fc2(x))
+        # x = self.fc3(x)               # (B, 1)
+
+        x = self.dropout(x)
         x = self.relu(self.fc1(x))
-        # x = self.dropout(x)
+        x = self.dropout(x)
         x = self.relu(self.fc2(x))
-        x = self.fc3(x)               # (B, 1)
+        x = self.fc3(x)
+        
         return x.squeeze(1)           # (B,)
 
 
@@ -208,7 +226,7 @@ def get_metrics(actuals, predictions):
 # 4. MAIN — DATA SPLIT, TRAIN, EVALUATE
 # ──────────────────────────────────────────────
 
-def main(dataset_df, get_metrics, epochs=60, batch_size=1024, lr=1e-3, seed=42, split_type="random", max_workers=None):
+def main(dataset_df, get_metrics, epochs=60, early_stopping_patience=15, batch_size=1024, lr=1e-3, seed=42, split_type="random", max_workers=None):
     """
     Parameters
     ----------
@@ -274,51 +292,58 @@ def main(dataset_df, get_metrics, epochs=60, batch_size=1024, lr=1e-3, seed=42, 
                               batch_size=batch_size, shuffle=True,
                               num_workers=max_workers, pin_memory=True)
     val_loader   = DataLoader(Subset(full_dataset, idx_val),
-                              batch_size=batch_size, shuffle=False,
+                              batch_size=2048, shuffle=False,
                               num_workers=max_workers, pin_memory=True)
     test_loader  = DataLoader(Subset(full_dataset, idx_test),
-                              batch_size=batch_size, shuffle=False,
+                              batch_size=2048, shuffle=False,
                               num_workers=max_workers, pin_memory=True)
 
     # ── 4b. Model, loss, optimiser ──────────────────────────────────
     model     = ResNet34_1D().to(device)
     criterion = nn.MSELoss()                      # paper uses MSE as training objective
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode="min", factor=0.5, patience=5, verbose=True)
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=0)
+    # scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+    #     optimizer, mode="min", factor=0.5, patience=5, verbose=True)
 
     param_count = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Trainable parameters: {param_count:,}")   # should be ~7.38 M (paper: 7,382,337)
+    print(f"Trainable parameters: {param_count:,}")   # paper: 7,382,337
 
     # ── 4c. Training loop ───────────────────────────────────────────
     best_val_loss  = float("inf")
-    best_ckpt_path = "best_resnet34_60_epochs.pt"
+    best_ckpt_path = f"best_resnet34_authors_setup_{split_type}.pt"
     history        = {"train_loss": [], "val_loss": []}
 
+    patience = 0
     for epoch in range(1, epochs + 1):
         train_loss = train_one_epoch(model, train_loader, optimizer, criterion, device)
         val_loss, val_preds, val_targets = evaluate(model, val_loader, criterion, device)
 
-        scheduler.step(val_loss)
+        # scheduler.step(val_loss)
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
 
-        if val_loss < best_val_loss:
-            best_val_loss = val_loss
-            torch.save(model.state_dict(), best_ckpt_path)
-
+            
         # if epoch % 5 == 0 or epoch == 1:
         print(f"Epoch [{epoch:3d}/{epochs}]  "
               f"train MSE: {train_loss:.2f}  val MSE: {val_loss:.2f}")
 
-        mae, rmse, r2, mard, ceg = get_metrics(val_targets, val_preds)
+        if val_loss < best_val_loss:
+            best_val_loss = val_loss
+            torch.save(model.state_dict(), best_ckpt_path)
+            patience=0
+        else:
+            patience += 1
+            if patience == early_stopping_patience:
+                break
+                
+        # mae, rmse, r2, mard, ceg = get_metrics(val_targets, val_preds)
     
-        # print("\nEvaluation Metrics (VitalDB test set — 1-second segmentation):")
-        print(f"MAE:  {mae:.2f} mg/dL")
-        print(f"RMSE: {rmse:.2f} mg/dL")
-        print(f"R2:   {r2:.4f}")
-        print(f"MARD: {mard:.2f} %")
-        print(f"CEG:  {ceg}")
+        # # print("\nEvaluation Metrics (VitalDB test set — 1-second segmentation):")
+        # print(f"MAE:  {mae:.2f} mg/dL")
+        # print(f"RMSE: {rmse:.2f} mg/dL")
+        # print(f"R2:   {r2:.4f}")
+        # print(f"MARD: {mard:.2f} %")
+        # print(f"CEG:  {ceg}")
 
     # ── 4d. Evaluation on test set ──────────────────────────────────
     print("\n── Loading best checkpoint for test evaluation ──")
@@ -354,4 +379,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     dataset_df = pd.read_parquet(args.dataset_path)
-    model, history, (test_targets, test_preds) = main(dataset_df=dataset_df, get_metrics=get_metrics, epochs=60, batch_size=2048, lr=1e-3, seed=42, split_type=args.split_type)
+    model, history, (test_targets, test_preds) = main(dataset_df=dataset_df, get_metrics=get_metrics, epochs=60, early_stopping_patience=15, batch_size=32, lr=1e-3, seed=42, split_type=args.split_type)

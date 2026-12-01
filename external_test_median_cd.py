@@ -67,12 +67,6 @@ mae, rmse, r2, mard, ceg_zones = get_metrics(actuals, predictions)
 
 
 
-
-
-
-
-
-
 print("MUST Distribution")
 print(mdf["Glucose"].describe(), "\n\n\n")
 
@@ -85,8 +79,9 @@ print(f"MARD: {mard:.2f} %")
 print(f"CEG:  {ceg_zones}")
 
 
-## CI
 
+
+## CI
 rng = np.random.default_rng(seed)
 ids = mdf["ID"].unique()
 stats = []

@@ -1,0 +1,24 @@
+Using device: cuda
+Samples  → train: 2,072,734 | val: 444,157 | test: 444,158
+Trainable parameters: 7,382,337
+Epoch [  1/60]  train MSE: 1202.58  val MSE: 3499.21
+Epoch [  2/60]  train MSE: 994.48  val MSE: 2812.91
+Epoch [  3/60]  train MSE: 872.86  val MSE: 1845.58
+Epoch [  4/60]  train MSE: 788.35  val MSE: 1626.33
+Epoch [  5/60]  train MSE: 731.14  val MSE: 1444.91
+Epoch [  6/60]  train MSE: 688.33  val MSE: 1484.69
+Epoch [  7/60]  train MSE: 656.24  val MSE: 1254.08
+Epoch [  8/60]  train MSE: 629.27  val MSE: 1286.91
+Epoch [  9/60]  train MSE: 606.45  val MSE: 1366.15
+Epoch [ 10/60]  train MSE: 587.09  val MSE: 1259.77
+Epoch [ 11/60]  train MSE: 570.15  val MSE: 1195.77
+Epoch [ 12/60]  train MSE: 554.39  val MSE: 1227.41
+Epoch [ 13/60]  train MSE: 540.72  val MSE: 1023.82
+Epoch [ 14/60]  train MSE: 527.03  val MSE: 1025.49
+Epoch [ 15/60]  train MSE: 515.28  val MSE: 1078.66
+Epoch [ 16/60]  train MSE: 503.02  val MSE: 953.18
+Epoch [ 17/60]  train MSE: 493.66  val MSE: 1059.33
+Epoch [ 18/60]  train MSE: 483.15  val MSE: 1037.09
+Epoch [ 19/60]  train MSE: 473.39  val MSE: 996.23
+Epoch [ 20/60]  train MSE: 463.68  val MSE: 1030.34
+Epoch [ 21/60]  train MSE: 455.46  val MSE: 964.46

@@ -10,3 +10,5 @@ scipy==1.17.1
 torch==2.5.1+cu121
 tqdm==4.67.3
 vitaldb==1.6.1
+pyarrow
+jupyter

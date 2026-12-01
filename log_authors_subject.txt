@@ -1,0 +1,68 @@
+Using device: cuda
+Subjects → train: 1983 | val: 425 | test: 425
+Samples  → train: 2,078,666 | val: 444,688 | test: 437,695
+Trainable parameters: 7,382,337
+Epoch [  1/60]  train MSE: 1178.47  val MSE: 4188.71
+Epoch [  2/60]  train MSE: 892.69  val MSE: 2849.92
+Epoch [  3/60]  train MSE: 746.46  val MSE: 2247.66
+Epoch [  4/60]  train MSE: 661.74  val MSE: 2140.66
+Epoch [  5/60]  train MSE: 607.19  val MSE: 2043.57
+Epoch [  6/60]  train MSE: 568.61  val MSE: 1937.06
+Epoch [  7/60]  train MSE: 537.39  val MSE: 1925.12
+Epoch [  8/60]  train MSE: 513.20  val MSE: 1977.29
+Epoch [  9/60]  train MSE: 493.12  val MSE: 1856.81
+Epoch [ 10/60]  train MSE: 475.15  val MSE: 1841.80
+Epoch [ 11/60]  train MSE: 460.20  val MSE: 1728.47
+Epoch [ 12/60]  train MSE: 446.05  val MSE: 1751.53
+Epoch [ 13/60]  train MSE: 433.32  val MSE: 1714.19
+Epoch [ 14/60]  train MSE: 422.19  val MSE: 1718.52
+Epoch [ 15/60]  train MSE: 410.81  val MSE: 1684.33
+Epoch [ 16/60]  train MSE: 402.42  val MSE: 1632.95
+Epoch [ 17/60]  train MSE: 391.64  val MSE: 1667.46
+Epoch [ 18/60]  train MSE: 382.72  val MSE: 1702.37
+Epoch [ 19/60]  train MSE: 374.18  val MSE: 1677.65
+Epoch [ 20/60]  train MSE: 367.61  val MSE: 1609.27
+Epoch [ 21/60]  train MSE: 360.35  val MSE: 1701.27
+Epoch [ 22/60]  train MSE: 352.62  val MSE: 1613.79
+Epoch [ 23/60]  train MSE: 345.37  val MSE: 1625.44
+Epoch [ 24/60]  train MSE: 338.08  val MSE: 1596.96
+Epoch [ 25/60]  train MSE: 331.97  val MSE: 1564.38
+Epoch [ 26/60]  train MSE: 326.58  val MSE: 1568.50
+Epoch [ 27/60]  train MSE: 321.03  val MSE: 1570.03
+Epoch [ 28/60]  train MSE: 315.65  val MSE: 1532.08
+Epoch [ 29/60]  train MSE: 310.46  val MSE: 1547.43
+Epoch [ 30/60]  train MSE: 304.35  val MSE: 1538.20
+Epoch [ 31/60]  train MSE: 299.42  val MSE: 1543.58
+Epoch [ 32/60]  train MSE: 294.37  val MSE: 1538.86
+Epoch [ 33/60]  train MSE: 290.01  val MSE: 1540.39
+Epoch [ 34/60]  train MSE: 285.78  val MSE: 1527.83
+Epoch [ 35/60]  train MSE: 281.14  val MSE: 1540.59
+Epoch [ 36/60]  train MSE: 277.20  val MSE: 1513.18
+Epoch [ 37/60]  train MSE: 273.77  val MSE: 1534.70
+Epoch [ 38/60]  train MSE: 268.56  val MSE: 1509.70
+Epoch [ 39/60]  train MSE: 266.03  val MSE: 1545.14
+Epoch [ 40/60]  train MSE: 261.52  val MSE: 1534.58
+Epoch [ 41/60]  train MSE: 258.17  val MSE: 1528.66
+Epoch [ 42/60]  train MSE: 253.23  val MSE: 1541.32
+Epoch [ 43/60]  train MSE: 250.83  val MSE: 1555.25
+Epoch [ 44/60]  train MSE: 247.26  val MSE: 1578.89
+Epoch [ 45/60]  train MSE: 245.08  val MSE: 1540.11
+Epoch [ 46/60]  train MSE: 240.43  val MSE: 1542.40
+Epoch [ 47/60]  train MSE: 237.95  val MSE: 1561.61
+Epoch [ 48/60]  train MSE: 235.29  val MSE: 1548.30
+Epoch [ 49/60]  train MSE: 232.07  val MSE: 1529.44
+Epoch [ 50/60]  train MSE: 229.14  val MSE: 1567.22
+Epoch [ 51/60]  train MSE: 225.62  val MSE: 1565.31
+Epoch [ 52/60]  train MSE: 224.22  val MSE: 1557.20
+Epoch [ 53/60]  train MSE: 221.07  val MSE: 1577.98
+
+── Loading best checkpoint for test evaluation ──
+/mnt/home/csy247562/ppg_bgl_tinyml_replication/train_all_authors_setup.py:350: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(best_ckpt_path, map_location=device))
+
+Evaluation Metrics (VitalDB test set — 1-second segmentation):
+MAE:  26.30 mg/dL
+RMSE: 35.56 mg/dL
+R2:   -0.1721
+MARD: 23.13 %
+CEG:  {'A': 53.9, 'B': 42.99, 'C': 0.06, 'D': 3.04, 'E': 0.0}
