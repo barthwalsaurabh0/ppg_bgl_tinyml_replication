@@ -111,6 +111,7 @@ def segmentation(subject_id, dir_path):
 
     ppg = butter_bandpass_filter(ppg, lowcut=0.5, highcut=8.0, fs=fs, order=3)
     
+    
     signals, info = nk.ppg_process(ppg, sampling_rate=fs)
     cleaned = signals["PPG_Clean"].values
     # peaks = info["PPG_Peaks"]
