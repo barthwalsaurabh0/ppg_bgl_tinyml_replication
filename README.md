@@ -36,8 +36,16 @@ Per-subject MAE, two-sided Wilcoxon signed-rank test: n = 425, W = 27,591, p = 3
 
 ### VitalDB, random split
 
-<!-- TODO: fill in when log_authors_random.txt shows "Evaluation Metrics" and ci_random.csv exists. -->
-TODO: Training results
+Test set: 15% of cycles, assigned at random. Values are point estimates (95% CI from a subject-level bootstrap, 2,000 resamples).
+
+| | ResNet-34 | Constant median | Difference |
+|---|---|---|---|
+| MAE (mg/dL) | 15.22 (14.66 to 15.80) | 25.02 (23.85 to 26.20) | −9.80 (−10.58 to −9.06) |
+| RMSE (mg/dL) | 24.24 (22.93 to 25.64) | 36.41 (34.16 to 38.81) | −12.17 (−13.53 to −10.90) |
+| MARD (%) | 12.28 (11.93 to 12.65) | 20.48 (19.67 to 21.30) | −8.20 (−8.85 to −7.57) |
+| R² | 0.532 (0.503 to 0.559) | −0.056 (−0.077 to −0.039) | +0.588 (+0.554 to +0.621) |
+
+Clarke error grid (ResNet-34): A 82.46%, B 16.45%, C 0.02%, D 1.07%, E 0.00%. Best checkpoint: epoch 57 of 60.
 
 This split is included to show the effect of leakage, not to estimate performance on new subjects. In the random split:
 
@@ -46,7 +54,10 @@ This split is included to show the effect of leakage, not to estimate performanc
 | come from a glucose measurement also present in training | 99.987% |
 | come from a subject also present in training | 99.997% |
 
-### MUST, external zero-shot baseline
+### MUST, external validation
+
+**Zero-shot constant baseline**
+
 
 The VitalDB training median (109 mg/dL, from the random split) is predicted for all 67 MUST recordings from 23 subjects. No MUST data is used to choose it.
 
@@ -61,6 +72,31 @@ Clarke zones for the baseline: A 88.06%, B 11.94%, C, D and E 0%.
 
 The constant predictor is comparable to the reported model. MUST has limited glucose variability (mean 115.0, SD 18.7, range 88 to 183 mg/dL), so low absolute errors are possible without using the signal.
 
+**ResNet-34 vs constant baseline (paired)**
+
+Both trained ResNet-34 checkpoints are applied to MUST, preprocessed as for VitalDB (resampled from 2175 to 100 Hz; peaks found with NeuroKit2, because the VitalDB amplitude threshold does not transfer to MUST units). 66 of 67 recordings give at least one valid window (605 windows in total). The baseline is the same 109 mg/dL. CIs: subject-level bootstrap, 2,000 resamples. Wilcoxon: per-subject MAE, n = 23.
+
+The original evaluation scores VitalDB per window but averages the window predictions of each MUST recording (authors' `maz_data.py`; not described in the paper). Both are reported.
+
+*Per recording (mean over windows, as in the authors' code)*
+
+| | MAE (mg/dL) | RMSE (mg/dL) | MARD (%) | R² | ResNet − baseline, MAE | Wilcoxon |
+|---|---|---|---|---|---|---|
+| Reported by Zeynali et al. | 14.8 | 19.7 | 12.8 | – | – | – |
+| ResNet-34, subject-wise | 14.26 (12.04 to 17.16) | 19.29 | 12.22 | −0.071 | +1.05 (−1.59 to +3.65) | better in 10/23, p = 0.56 |
+| ResNet-34, random | 14.76 (11.69 to 18.31) | 21.08 | 12.36 | −0.278 | +1.55 (−0.61 to +3.87) | better in 10/23, p = 0.39 |
+| Constant median | 13.21 (9.96 to 17.13) | 19.52 | 10.53 | −0.096 | – | – |
+
+*Per window (as on VitalDB)*
+
+| | MAE (mg/dL) | RMSE (mg/dL) | MARD (%) | R² | ResNet − baseline, MAE | Wilcoxon |
+|---|---|---|---|---|---|---|
+| ResNet-34, subject-wise | 19.05 (15.95 to 22.34) | 26.58 | 16.12 | −1.084 | +5.85 (+3.90 to +7.79) | better in 3/23, p = 4.9e-5 |
+| ResNet-34, random | 22.22 (18.57 to 26.16) | 30.19 | 18.73 | −1.689 | +9.02 (+7.02 to +11.02) | better in 2/23, p = 1.2e-6 |
+| Constant median | 13.20 (9.81 to 17.17) | 19.48 | 10.47 | −0.119 | – | – |
+
+Averaged per recording, ResNet-34 reproduces the reported MUST performance but does not beat the constant baseline. Per window, it is significantly worse. The random-split model, best on VitalDB, is the worst on MUST.
+
 ## Repository structure
 
 | File | Purpose |
@@ -68,10 +104,11 @@ The constant predictor is comparable to the reported model. MUST has limited glu
 | `cycles_df.py` | Preprocess VitalDB and build `dataset_full.parquet` |
 | `train_all_authors_setup.py` | Train and test ResNet34 (**main results**) |
 | `ci.py` | Predict the test set and compute bootstrap CIs |
-| `code.ipynb` | Leakage measurement and Wilcoxon test |
+| `code.ipynb` | Leakage measurement, Wilcoxon test, and ResNet-34 vs baseline on MUST |
 | `train_all_median.py` | Constant-median baseline on VitalDB, including Clarke zones |
 | `external_test_median_cd.py` | Zero-shot constant-median baseline on MUST |
-| `ci_subject.csv` | CI output for the subject-wise split |
+| `ci_subject.csv`, `ci_random.csv` | CI output for the VitalDB splits |
+| `ci_MUST_resnet_{subject,random}_{grouped,non_grouped}.csv` | MUST CIs, per recording (grouped) and per window (non-grouped) |
 | `log_authors_subject.txt`, `log_authors_random.txt` | Training logs |
 | `requirements.txt` | Python packages |
 
@@ -154,6 +191,10 @@ Open `code.ipynb`. The Wilcoxon cells read `res_subject.csv` from step 3.
 python train_all_median.py dataset_full.parquet subject
 python external_test_median_cd.py
 ```
+
+**6. ResNet-34 on MUST**
+
+Open `code.ipynb`, section "MUST test" (needs both `.pt` checkpoints from step 2 and the MUST CSV path). It writes `res_must.csv` (per-window predictions) and the four `ci_MUST_*.csv` files, and prints the Wilcoxon tests.
 
 ## Methods
 

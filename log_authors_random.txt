@@ -22,3 +22,53 @@ Epoch [ 18/60]  train MSE: 483.15  val MSE: 1037.09
 Epoch [ 19/60]  train MSE: 473.39  val MSE: 996.23
 Epoch [ 20/60]  train MSE: 463.68  val MSE: 1030.34
 Epoch [ 21/60]  train MSE: 455.46  val MSE: 964.46
+Epoch [ 22/60]  train MSE: 447.44  val MSE: 1031.02
+Epoch [ 23/60]  train MSE: 438.67  val MSE: 941.64
+Epoch [ 24/60]  train MSE: 430.30  val MSE: 894.28
+Epoch [ 25/60]  train MSE: 423.32  val MSE: 889.34
+Epoch [ 26/60]  train MSE: 415.48  val MSE: 897.19
+Epoch [ 27/60]  train MSE: 408.65  val MSE: 889.11
+Epoch [ 28/60]  train MSE: 401.36  val MSE: 895.67
+Epoch [ 29/60]  train MSE: 394.87  val MSE: 858.63
+Epoch [ 30/60]  train MSE: 387.84  val MSE: 799.04
+Epoch [ 31/60]  train MSE: 381.05  val MSE: 835.54
+Epoch [ 32/60]  train MSE: 374.90  val MSE: 843.71
+Epoch [ 33/60]  train MSE: 370.80  val MSE: 767.85
+Epoch [ 34/60]  train MSE: 364.03  val MSE: 769.08
+Epoch [ 35/60]  train MSE: 358.40  val MSE: 727.12
+Epoch [ 36/60]  train MSE: 354.64  val MSE: 708.93
+Epoch [ 37/60]  train MSE: 348.71  val MSE: 712.27
+Epoch [ 38/60]  train MSE: 343.42  val MSE: 705.18
+Epoch [ 39/60]  train MSE: 338.42  val MSE: 717.20
+Epoch [ 40/60]  train MSE: 334.18  val MSE: 750.73
+Epoch [ 41/60]  train MSE: 329.82  val MSE: 696.97
+Epoch [ 42/60]  train MSE: 324.53  val MSE: 687.16
+Epoch [ 43/60]  train MSE: 320.43  val MSE: 667.46
+Epoch [ 44/60]  train MSE: 315.58  val MSE: 669.96
+Epoch [ 45/60]  train MSE: 311.13  val MSE: 672.50
+Epoch [ 46/60]  train MSE: 308.53  val MSE: 694.77
+Epoch [ 47/60]  train MSE: 304.55  val MSE: 670.17
+Epoch [ 48/60]  train MSE: 300.82  val MSE: 670.24
+Epoch [ 49/60]  train MSE: 296.84  val MSE: 660.94
+Epoch [ 50/60]  train MSE: 292.62  val MSE: 640.12
+Epoch [ 51/60]  train MSE: 289.03  val MSE: 635.78
+Epoch [ 52/60]  train MSE: 286.26  val MSE: 674.83
+Epoch [ 53/60]  train MSE: 282.28  val MSE: 628.47
+Epoch [ 54/60]  train MSE: 279.66  val MSE: 647.77
+Epoch [ 55/60]  train MSE: 276.91  val MSE: 632.75
+Epoch [ 56/60]  train MSE: 273.21  val MSE: 626.31
+Epoch [ 57/60]  train MSE: 270.58  val MSE: 608.63
+Epoch [ 58/60]  train MSE: 267.67  val MSE: 627.43
+Epoch [ 59/60]  train MSE: 264.14  val MSE: 593.97
+Epoch [ 60/60]  train MSE: 261.67  val MSE: 622.02
+
+── Loading best checkpoint for test evaluation ──
+/mnt/home/csy247562/ppg_bgl_tinyml_replication/train_all_authors_setup.py:350: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  model.load_state_dict(torch.load(best_ckpt_path, map_location=device))
+
+Evaluation Metrics (VitalDB test set — 1-second segmentation):
+MAE:  15.22 mg/dL
+RMSE: 24.24 mg/dL
+R2:   0.5317
+MARD: 12.28 %
+CEG:  {'A': 82.46, 'B': 16.45, 'C': 0.02, 'D': 1.07, 'E': 0.0}
