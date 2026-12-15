@@ -6,7 +6,7 @@ import clarke_error_grid as ceg
 from sklearn.model_selection import train_test_split
 import argparse
 
-
+from train_all_authors_setup import case_to_patient
 
 
 
@@ -136,4 +136,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     dataset_df = pd.read_parquet(args.dataset_path)
+    dataset_df = case_to_patient(dataset_df)
     model, history, (test_targets, test_preds) = main(dataset_df=dataset_df, get_metrics=get_metrics, seed=42, split_type=args.split_type)

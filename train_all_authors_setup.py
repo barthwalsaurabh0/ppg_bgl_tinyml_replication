@@ -23,6 +23,14 @@ Assumptions:
 """
 
 
+CLINICAL = "/mnt/project2/DST-SERB/AIIMS-data/Dataset_open/vitaldb/clinical_data.csv"
+def case_to_patient(dataset_df):
+    """Replace VitalDB caseid with patient id (subjectid), so splits are by patient."""
+    c = pd.read_csv(CLINICAL).set_index("caseid")["subjectid"]
+    dataset_df["subject_id"] = dataset_df["subject_id"].astype(int).map(c)
+    assert dataset_df["subject_id"].notna().all()
+    return dataset_df
+
 
 # ──────────────────────────────────────────────
 # 1. DATASET
@@ -121,6 +129,13 @@ class ResNet34_1D(nn.Module):
         self.fc2 = nn.Linear(256, 128)
         self.fc3 = nn.Linear(128, 1)
         # self.dropout = nn.Dropout(p=0.5)
+
+        #for m in self.modules():
+        #    if isinstance(m, nn.Conv1d):
+        #        nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
+        #    elif isinstance(m, nn.BatchNorm1d):
+        #        nn.init.constant_(m.weight, 1)
+        #        nn.init.constant_(m.bias, 0)
 
     @staticmethod
     def _make_layer(in_ch: int, out_ch: int, n_blocks: int, stride: int) -> nn.Sequential:
@@ -379,4 +394,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     dataset_df = pd.read_parquet(args.dataset_path)
+
+    dataset_df = case_to_patient(dataset_df)
+    
     model, history, (test_targets, test_preds) = main(dataset_df=dataset_df, get_metrics=get_metrics, epochs=60, early_stopping_patience=15, batch_size=32, lr=1e-3, seed=42, split_type=args.split_type)

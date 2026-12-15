@@ -13,39 +13,39 @@ This repository asks two questions about the 1-second ResNet34 pipeline:
 
 ### VitalDB, subject-wise split
 
-425 test subjects, 437,695 test cycles. Training median: 108 mg/dL. Values are point estimates (95% CI).
+415 test subjects, 449,802 test cycles. Training median: 109 mg/dL.
 
-| Metric | ResNet34 | Constant median | Difference (ResNet34 − median) |
+| Metric | ResNet34 (95% CI) | Constant median (95% CI) | Difference, ResNet34 − median (95% CI) |
 |---|---|---|---|
-| MAE (mg/dL) | 26.30 (23.98 to 28.84) | 24.24 (21.61 to 27.11) | +2.07 (+1.32 to +2.83) |
-| RMSE (mg/dL) | 35.56 (31.77 to 39.62) | 33.68 (29.23 to 38.40) | +1.88 (+0.92 to +2.96) |
-| MARD (%) | 23.13 (21.20 to 25.21) | 20.64 (18.58 to 22.82) | +2.50 (+1.84 to +3.18) |
-| R² | −0.172 (−0.251 to −0.121) | −0.051 (−0.110 to −0.014) | −0.121 (−0.216 to −0.055) |
+| MAE (mg/dL) | 28.68 (26.15 to 31.36) | 26.02 (23.31 to 28.73) | +2.66 (+1.80 to +3.49) |
+| RMSE (mg/dL) | 39.52 (35.64 to 43.68) | 36.73 (32.55 to 41.19) | +2.79 (+1.76 to +3.84) |
+| MARD (%) | 24.74 (22.15 to 27.78) | 22.14 (19.55 to 25.21) | +2.60 (+1.73 to +3.44) |
+| R² | −0.237 (−0.322 to −0.170) | −0.068 (−0.133 to −0.024) | −0.169 (−0.249 to −0.102) |
 
 For MAE, RMSE and MARD, a positive difference means ResNet34 is worse. For R², a negative difference means ResNet34 is worse.
 
-Per-subject MAE, two-sided Wilcoxon signed-rank test: n = 425, W = 27,591, p = 3.07 × 10⁻¹². ResNet34 had the lower error in 33.4% of subjects.
+Per-subject MAE, two-sided Wilcoxon signed-rank test: n = 415, W = 23,942, p = 3.83 × 10⁻¹⁵. ResNet34 had the higher error in 67.5% of subjects (280 of 415).
 
 | Clarke Error Grid zone | ResNet34 | Constant median |
 |---|---|---|
-| A | 53.90% | 58.24% |
-| B | 42.99% | 38.70% |
-| C | 0.06% | 0.00% |
-| D | 3.04% | 3.06% |
-| E | 0.00% | 0.00% |
+| A | 51.80% | 56.45% |
+| B | 43.43% | 38.81% |
+| C | 0.04% | 0.00% |
+| D | 4.71% | 4.74% |
+| E | 0.02% | 0.00% |
 
 ### VitalDB, random split
 
-Test set: 15% of cycles, assigned at random. Values are point estimates (95% CI from a subject-level bootstrap, 2,000 resamples).
+Test set: 15% of cycles, assigned at random. CIs are from a subject-level bootstrap (2,000 resamples).
 
-| | ResNet-34 | Constant median | Difference |
+| | ResNet-34 (95% CI) | Constant median (95% CI) | Difference (95% CI) |
 |---|---|---|---|
-| MAE (mg/dL) | 15.22 (14.66 to 15.80) | 25.02 (23.85 to 26.20) | −9.80 (−10.58 to −9.06) |
-| RMSE (mg/dL) | 24.24 (22.93 to 25.64) | 36.41 (34.16 to 38.81) | −12.17 (−13.53 to −10.90) |
-| MARD (%) | 12.28 (11.93 to 12.65) | 20.48 (19.67 to 21.30) | −8.20 (−8.85 to −7.57) |
-| R² | 0.532 (0.503 to 0.559) | −0.056 (−0.077 to −0.039) | +0.588 (+0.554 to +0.621) |
+| MAE (mg/dL) | 16.06 (15.44 to 16.73) | 25.02 (23.76 to 26.36) | −8.96 (−9.75 to −8.20) |
+| RMSE (mg/dL) | 24.97 (23.63 to 26.50) | 36.41 (34.07 to 39.08) | −11.44 (−12.74 to −10.20) |
+| MARD (%) | 12.93 (12.60 to 13.28) | 20.48 (19.66 to 21.37) | −7.55 (−8.23 to −6.91) |
+| R² | 0.503 (0.475 to 0.528) | −0.056 (−0.077 to −0.039) | +0.560 (+0.525 to +0.591) |
 
-Clarke error grid (ResNet-34): A 82.46%, B 16.45%, C 0.02%, D 1.07%, E 0.00%. Best checkpoint: epoch 57 of 60.
+Clarke error grid (ResNet-34): A 81.57%, B 17.49%, C 0.01%, D 0.92%, E 0.01%.
 
 This split is included to show the effect of leakage, not to estimate performance on new subjects. In the random split:
 
@@ -59,7 +59,7 @@ This split is included to show the effect of leakage, not to estimate performanc
 **Zero-shot constant baseline**
 
 
-The VitalDB training median (109 mg/dL, from the random split) is predicted for all 67 MUST recordings from 23 subjects. No MUST data is used to choose it.
+The VitalDB training median (109 mg/dL, the same for both splits) is predicted for all 67 MUST recordings from 23 subjects. No MUST data is used to choose it.
 
 | Metric | Constant median (95% CI) | Reported by Zeynali et al. |
 |---|---|---|
@@ -74,28 +74,20 @@ The constant predictor is comparable to the reported model. MUST has limited glu
 
 **ResNet-34 vs constant baseline (paired)**
 
-Both trained ResNet-34 checkpoints are applied to MUST, preprocessed as for VitalDB (resampled from 2175 to 100 Hz; peaks found with NeuroKit2, because the VitalDB amplitude threshold does not transfer to MUST units). 66 of 67 recordings give at least one valid window (605 windows in total). The baseline is the same 109 mg/dL. CIs: subject-level bootstrap, 2,000 resamples. Wilcoxon: per-subject MAE, n = 23.
+The random-split ResNet-34 (the setting of the original study) is applied to MUST, preprocessed as for VitalDB (resampled from 2175 to 100 Hz; peaks found with NeuroKit2, because the VitalDB amplitude threshold does not transfer to MUST units). 66 of 67 recordings give at least one valid window (605 windows in total). The baseline is the same 109 mg/dL. CIs: subject-level bootstrap, 2,000 resamples. Wilcoxon: per-subject MAE, n = 23, two-sided.
 
-The original evaluation scores VitalDB per window but averages the window predictions of each MUST recording (authors' `maz_data.py`; not described in the paper). Both are reported.
+The original evaluation scores VitalDB per window but averages the window predictions of each MUST recording (authors' `maz_data.py`; not described in the paper). As in the authors' code, predictions are averaged per recording:
 
-*Per recording (mean over windows, as in the authors' code)*
+| | MAE (mg/dL) (95% CI) | RMSE (mg/dL) (95% CI) | MARD (%) (95% CI) | R² (95% CI) |
+|---|---|---|---|---|
+| Reported by Zeynali et al. | 14.8 | 19.7 | 12.8 | – |
+| ResNet-34, random split | 13.83 (10.74 to 17.79) | 19.72 (14.87 to 24.98) | 11.60 (9.45 to 14.19) | −0.119 (−0.466 to +0.097) |
+| Constant median | 13.21 (9.96 to 17.13) | 19.52 (13.80 to 25.65) | 10.53 (8.50 to 12.73) | −0.096 (−0.274 to −0.005) |
 
-| | MAE (mg/dL) | RMSE (mg/dL) | MARD (%) | R² | ResNet − baseline, MAE | Wilcoxon |
-|---|---|---|---|---|---|---|
-| Reported by Zeynali et al. | 14.8 | 19.7 | 12.8 | – | – | – |
-| ResNet-34, subject-wise | 14.26 (12.04 to 17.16) | 19.29 | 12.22 | −0.071 | +1.05 (−1.59 to +3.65) | better in 10/23, p = 0.56 |
-| ResNet-34, random | 14.76 (11.69 to 18.31) | 21.08 | 12.36 | −0.278 | +1.55 (−0.61 to +3.87) | better in 10/23, p = 0.39 |
-| Constant median | 13.21 (9.96 to 17.13) | 19.52 | 10.53 | −0.096 | – | – |
+ResNet-34 − baseline, MAE: +0.62 (95% CI, −1.40 to +2.71). Wilcoxon: ResNet-34 worse in 13/23 subjects, W = 129, p = 0.80.
 
-*Per window (as on VitalDB)*
+The reported values lie within the CIs of our model, so the reimplementation is consistent with the original result, but it does not outperform the constant baseline.
 
-| | MAE (mg/dL) | RMSE (mg/dL) | MARD (%) | R² | ResNet − baseline, MAE | Wilcoxon |
-|---|---|---|---|---|---|---|
-| ResNet-34, subject-wise | 19.05 (15.95 to 22.34) | 26.58 | 16.12 | −1.084 | +5.85 (+3.90 to +7.79) | better in 3/23, p = 4.9e-5 |
-| ResNet-34, random | 22.22 (18.57 to 26.16) | 30.19 | 18.73 | −1.689 | +9.02 (+7.02 to +11.02) | better in 2/23, p = 1.2e-6 |
-| Constant median | 13.20 (9.81 to 17.17) | 19.48 | 10.47 | −0.119 | – | – |
-
-Averaged per recording, ResNet-34 reproduces the reported MUST performance but does not beat the constant baseline. Per window, it is significantly worse. The random-split model, best on VitalDB, is the worst on MUST.
 
 ## Repository structure
 
@@ -108,11 +100,11 @@ Averaged per recording, ResNet-34 reproduces the reported MUST performance but d
 | `train_all_median.py` | Constant-median baseline on VitalDB, including Clarke zones |
 | `external_test_median_cd.py` | Zero-shot constant-median baseline on MUST |
 | `ci_subject.csv`, `ci_random.csv` | CI output for the VitalDB splits |
-| `ci_MUST_resnet_{subject,random}_{grouped,non_grouped}.csv` | MUST CIs, per recording (grouped) and per window (non-grouped) |
-| `log_authors_subject.txt`, `log_authors_random.txt` | Training logs |
+| `ci_MUST_resnet_random_{grouped,non_grouped}.csv` | MUST CIs for the random-split model, per recording (grouped) and per window (non-grouped) |
+| `best_resnet34_authors_setup_{subject,random}.pt` | Trained ResNet-34 weights used for all reported results |
 | `requirements.txt` | Python packages |
 
-Datasets, checkpoints (`*.pt`) and per-cycle predictions (`res_*.csv`) are not tracked.
+The trained weights are included, so all results can be reproduced from step 3 onwards without retraining. GPU training is not bit-for-bit deterministic, so retraining with the same settings and seed gives slightly different numbers. Datasets and per-cycle predictions (`res_*.csv`) are not tracked.
 
 ## Installation
 
@@ -136,12 +128,14 @@ vitaldb/
 ├── vital_files/
 │   ├── 0001.vital
 │   └── ...
-└── lab_data.csv
+├── lab_data.csv
+└── clinical_data.csv      # maps case ID (caseid) to patient ID (subjectid)
 ```
 
 Before running, edit these hard-coded paths:
 
 - `cycles_df.py`: `vitaldb_path`
+- `train_all_authors_setup.py`: `CLINICAL` (path to `clinical_data.csv`)
 - `external_test_median_cd.py`: the MUST CSV path. The file needs one row per recording, with `ID` and `Glucose` columns.
 
 ## Reproducing the results
@@ -154,25 +148,25 @@ Run all commands from the repository root.
 python cycles_df.py
 ```
 
-Creates `dataset_full.parquet`: 2,961,049 cycles, 2,833 subjects and 5,905 glucose measurements (unique subject and time pairs).
+Creates `dataset_full.parquet`: 2,961,049 cycles and 5,905 glucose measurements (unique case and time pairs) from 2,833 surgical cases of 2,765 patients.
 
 | Column | Description |
 |---|---|
 | `dt` | Glucose measurement time (s from start of recording) |
 | `cycle` | 100 samples (1 s at 100 Hz) |
 | `glucose_value` | Blood glucose (mg/dL) |
-| `subject_id` | VitalDB case ID |
+| `subject_id` | VitalDB case ID (mapped to the patient ID with `case_to_patient()` before splitting) |
 
 **2. Train and test**
 
 ```bash
-python -u train_all_authors_setup.py dataset_full.parquet subject 2>&1 | tee log_authors_subject.txt
-python -u train_all_authors_setup.py dataset_full.parquet random  2>&1 | tee log_authors_random.txt
+python -u train_all_authors_setup.py dataset_full.parquet subject
+python -u train_all_authors_setup.py dataset_full.parquet random
 ```
 
-Saves `best_resnet34_authors_setup_{subject,random}.pt`.
+Saves `best_resnet34_authors_setup_{subject,random}.pt`. The trained weights are already included, so this step can be skipped. Retraining overwrites them.
 
-**3. Confidence intervals** (requires the finished checkpoint from step 2)
+**3. Confidence intervals** (uses the included checkpoints, or those from step 2)
 
 ```bash
 python ci.py subject
@@ -194,7 +188,7 @@ python external_test_median_cd.py
 
 **6. ResNet-34 on MUST**
 
-Open `code.ipynb`, section "MUST test" (needs both `.pt` checkpoints from step 2 and the MUST CSV path). It writes `res_must.csv` (per-window predictions) and the four `ci_MUST_*.csv` files, and prints the Wilcoxon tests.
+Open `code.ipynb`, section "MUST test" (needs both `.pt` checkpoints and the MUST CSV path). It writes `res_must.csv` (per-window predictions) and the two `ci_MUST_resnet_random_*.csv` files, and prints the Wilcoxon tests.
 
 ## Methods
 
@@ -210,7 +204,7 @@ Open `code.ipynb`, section "MUST test" (needs both `.pt` checkpoints from step 2
 
 ### Splits
 
-Both splits are 70/15/15 with seed 42. The random split assigns individual cycles. The subject-wise split assigns whole subjects (1,983 / 425 / 425), so no subject appears in more than one set.
+Both splits are 70/15/15 with seed 42. The random split assigns individual cycles. The subject-wise split assigns whole patients (1,935 / 415 / 415), so no patient appears in more than one set. A few patients had more than one surgical case; all their cases go to the same set.
 
 ### Training setup
 
@@ -224,11 +218,12 @@ We reproduced the method as closely as possible from the paper, using the author
 | Blocks | 3, 4, 6, 3 (64, 128, 256, 512 channels) |
 | Head | Global average pooling, dense 256, 128, 1 |
 | Dropout | 0.5 |
+| Initialization | PyTorch default |
 | Input scaling | Each cycle independently min-max scaled to [−1, 1] |
 | Loss | MSE |
 | Optimizer | Adam, learning rate 1e-3, no weight decay |
 | Batch size | 32 |
-| Epochs | Up to 60, early stopping patience 15 |
+| Epochs | Up to 60 (as in the paper's training curve), early stopping patience 15 (as in the authors' code) |
 | Model selection | Lowest validation MSE |
 | Seed | 42 |
 

@@ -6,11 +6,12 @@ from tqdm import tqdm
 from pathlib import Path
 import plotly.graph_objects as go
 from sklearn.model_selection import train_test_split
-from train_all_authors_setup import ResNet34_1D, PPGDataset, evaluate, get_metrics
+from train_all_authors_setup import case_to_patient, ResNet34_1D, PPGDataset, evaluate, get_metrics
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader, Subset
 from sklearn.metrics import r2_score
 import argparse
+
 
 ## model evaluation CI
 
@@ -30,6 +31,8 @@ rng = np.random.default_rng(seed=seed)
 batch_size = 2048
 criterion = nn.MSELoss()
 dataset_df = pd.read_parquet(dataset_path)
+dataset_df = case_to_patient(dataset_df)
+
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 max_workers = None
 n_experiments = 2000

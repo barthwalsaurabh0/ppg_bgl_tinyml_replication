@@ -56,16 +56,12 @@ vdf_train_glucose_values = vdf["glucose_value"].values[idx_train]
 vt_train_median_glucose_value = np.median(vdf_train_glucose_values)
 
 
+
 mdf = pd.read_csv("/mnt/project2/DST-SERB/AIIMS-data/Dataset_open/mendeley_dataset/dataset_combined.csv")
 actuals = mdf["Glucose"].values
 predictions = np.full(len(actuals), vt_train_median_glucose_value, dtype=float)
 
-
 mae, rmse, r2, mard, ceg_zones = get_metrics(actuals, predictions)
-
-
-
-
 
 print("MUST Distribution")
 print(mdf["Glucose"].describe(), "\n\n\n")
