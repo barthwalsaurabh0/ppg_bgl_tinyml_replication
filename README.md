@@ -59,14 +59,14 @@ This split is included to show the effect of leakage, not to estimate performanc
 **Zero-shot constant baseline**
 
 
-The VitalDB training median (109 mg/dL, the same for both splits) is predicted for all 67 MUST recordings from 23 subjects. No MUST data is used to choose it.
+The VitalDB training median (109 mg/dL, the same for both splits) is predicted for all 23 subjects. No MUST data is used to choose it.
 
 | Metric | Constant median (95% CI) | Reported by Zeynali et al. |
 |---|---|---|
-| MAE (mg/dL) | 13.33 (10.13 to 17.20) | 14.8 |
-| RMSE (mg/dL) | 19.54 (14.02 to 25.59) | 19.7 |
-| MARD (%) | 10.62 (8.62 to 12.79) | 12.8 |
-| R² | −0.1046 | – |
+| MAE (mg/dL) | 13.21 (9.96 to 17.13) | 14.8 |
+| RMSE (mg/dL) | 19.52 (13.80 to 25.65) | 19.7 |
+| MARD (%) | 10.53 (8.50 to 12.73) | 12.8 |
+| R² | −0.096 (−0.274 to −0.005) | – |
 
 Clarke zones for the baseline: A 88.06%, B 11.94%, C, D and E 0%.
 
@@ -86,7 +86,7 @@ The original evaluation scores VitalDB per window but averages the window predic
 
 ResNet-34 − baseline, MAE: +0.62 (95% CI, −1.40 to +2.71). Wilcoxon: ResNet-34 worse in 13/23 subjects, W = 129, p = 0.80.
 
-The reported values lie within the CIs of our model, so the reimplementation is consistent with the original result, but it does not outperform the constant baseline.
+The reported values lie within the CIs of the reimplemented model, so the reimplementation is consistent with the original result, but it does not outperform the constant baseline.
 
 
 ## Repository structure
@@ -98,7 +98,6 @@ The reported values lie within the CIs of our model, so the reimplementation is 
 | `ci.py` | Predict the test set and compute bootstrap CIs |
 | `code.ipynb` | Leakage measurement, Wilcoxon test, and ResNet-34 vs baseline on MUST |
 | `train_all_median.py` | Constant-median baseline on VitalDB, including Clarke zones |
-| `external_test_median_cd.py` | Zero-shot constant-median baseline on MUST |
 | `ci_subject.csv`, `ci_random.csv` | CI output for the VitalDB splits |
 | `ci_MUST_resnet_random_{grouped,non_grouped}.csv` | MUST CIs for the random-split model, per recording (grouped) and per window (non-grouped) |
 | `best_resnet34_authors_setup_{subject,random}.pt` | Trained ResNet-34 weights used for all reported results |
@@ -136,7 +135,6 @@ Before running, edit these hard-coded paths:
 
 - `cycles_df.py`: `vitaldb_path`
 - `train_all_authors_setup.py`: `CLINICAL` (path to `clinical_data.csv`)
-- `external_test_median_cd.py`: the MUST CSV path. The file needs one row per recording, with `ID` and `Glucose` columns.
 
 ## Reproducing the results
 
@@ -183,7 +181,6 @@ Open `code.ipynb`. The Wilcoxon cells read `res_subject.csv` from step 3.
 
 ```bash
 python train_all_median.py dataset_full.parquet subject
-python external_test_median_cd.py
 ```
 
 **6. ResNet-34 on MUST**
